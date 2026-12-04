@@ -1,6 +1,6 @@
-use std::{collections::BTreeMap, path::Path};
+use std::{collections::BTreeMap, io::Cursor, path::Path};
 
-use binrw::BinResult;
+use binrw::{BinRead, BinResult};
 use smol_str::SmolStr;
 use strum::FromRepr;
 pub use xc3_shader::expr::{
@@ -49,6 +49,16 @@ impl ShaderDatabase {
     pub fn from_file<P: AsRef<Path>>(path: P) -> BinResult<Self> {
         // Store non indexed programs to avoid converting an indexed program more than once.
         let indexed = io::ShaderDatabaseIndexed::from_file(path)?;
+        Ok(Self {
+            programs: indexed.programs(),
+        })
+    }
+
+    /// Load the database data from `bytes`.
+    pub fn from_bytes(bytes: &[u8]) -> BinResult<Self> {
+        // Store non indexed programs to avoid converting an indexed program more than once.
+        let mut reader = Cursor::new(bytes);
+        let indexed = io::ShaderDatabaseIndexed::read_le(&mut reader)?;
         Ok(Self {
             programs: indexed.programs(),
         })
