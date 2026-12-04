@@ -6,6 +6,7 @@ use std::{
 
 use bilge::prelude::*;
 use binrw::{BinRead, BinWrite, binread, helpers::until};
+use strum::{Display, EnumIter};
 use xc3_write::{
     Xc3Write, Xc3WriteOffsets,
     strings::{StringSection, WriteOptions},
@@ -238,7 +239,7 @@ pub struct Material {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash, EnumIter, Display)]
 #[brw(repr(u16))]
 pub enum SrcFactor {
     // TODO: Validate this section.
@@ -262,7 +263,7 @@ pub enum SrcFactor {
 // TODO: retest these with renderdoc.
 // TODO: dst factor + blend op?
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash, EnumIter, Display)]
 #[brw(repr(u16))]
 pub enum DstFactor {
     Zero = 0,
@@ -286,7 +287,7 @@ pub enum DstFactor {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash, EnumIter, Display)]
 #[brw(repr(u16))]
 pub enum AlphaFunc {
     Disabled = 0x0,
@@ -302,7 +303,7 @@ pub enum AlphaFunc {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, Hash, EnumIter, Display)]
 #[brw(repr(u16))]
 pub enum CullMode {
     Disabled = 0x0,
@@ -332,7 +333,7 @@ pub struct MaterialTexture {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u16))]
 pub enum MapMode {
     TexCoord = 0x00,
@@ -344,7 +345,7 @@ pub enum MapMode {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u8))]
 pub enum MinFilter {
     LinearMipmapLinear = 0,
@@ -355,7 +356,7 @@ pub enum MinFilter {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u8))]
 pub enum MagFilter {
     Unk0 = 0,
@@ -365,7 +366,7 @@ pub enum MagFilter {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u8))]
 pub enum MipDetail {
     OneMipLevelAnisotropicOff = 0,
@@ -379,7 +380,7 @@ pub enum MipDetail {
 
 // TODO: retest these with renderdoc.
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u8))]
 pub enum WrapMode {
     Repeat = 1,

@@ -4,6 +4,7 @@ use std::{
     io::{Cursor, Seek, Write},
     path::Path,
 };
+use strum::{Display, EnumIter};
 use thiserror::Error;
 use vertex::{
     Vertices, buffer0_stride, buffer1_stride, read_vertex_indices, read_vertices,
@@ -122,7 +123,7 @@ pub struct NudProperty {
 }
 
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, EnumIter, Display)]
 pub enum PrimitiveType {
     TriangleList,
     TriangleStrip,

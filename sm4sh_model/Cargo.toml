@@ -4,28 +4,28 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-sm4sh_lib = { path = "../sm4sh_lib" }
-binrw.workspace = true
-bilge.workspace = true
-half.workspace = true
-image_dds = { workspace = true, default-features = false, features = ["image", "ddsfile"] }
-image = { workspace = true, features = ["png"] }
-glam.workspace = true
+ahash.workspace = true
 approx.workspace = true
+arbitrary = { workspace = true, features = ["derive"], optional = true }
+bilge.workspace = true
+binrw.workspace = true
+case.workspace = true
+glam.workspace = true
+half.workspace = true
+image = { workspace = true, features = ["png"] }
+image_dds = { workspace = true, default-features = false, features = ["image", "ddsfile"] }
+indexmap.workspace = true
+itertools = "0.15.0"
 log.workspace = true
 ordered-float.workspace = true
-indexmap.workspace = true
+sm4sh_lib = { path = "../sm4sh_lib" }
 smol_str.workspace = true
-xc3_shader = { workspace = true, default-features = false }
-varint-rs = "2.2.0"
-ahash.workspace = true
-strum = { version = "0.27.2", features = ["derive"] }
-case.workspace = true
-zune-inflate = "0.2.54"
-arbitrary = { workspace = true, features = ["derive"], optional = true }
-tracing.workspace = true
+strum = { workspace = true, features = ["derive"] }
 thiserror.workspace = true
-itertools = "0.15.0"
+tracing.workspace = true
+varint-rs = "2.2.0"
+xc3_shader = { workspace = true, default-features = false }
+zune-inflate = "0.2.54"
 
 [dev-dependencies]
 hexlit = "0.5.5"

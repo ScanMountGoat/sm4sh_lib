@@ -4,17 +4,17 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-sm4sh_lib = { path = "../sm4sh_lib" }
-sm4sh_model = { path = "../sm4sh_model" }
-nom = "8.0.0"
-clap.workspace = true
+ahash.workspace = true
 anyhow.workspace = true
+clap.workspace = true
 globwalk.workspace = true
-rayon.workspace = true
-xc3_shader = { workspace = true, features = ["latte", "glsl"] }
-log.workspace = true
-smol_str.workspace = true
 indexmap.workspace = true
 indoc.workspace = true
+log.workspace = true
+nom = "8.0.0"
+rayon.workspace = true
 simple_logger.workspace = true
-ahash.workspace = true
+sm4sh_lib = { path = "../sm4sh_lib" }
+sm4sh_model = { path = "../sm4sh_model" }
+smol_str.workspace = true
+xc3_shader = { workspace = true, features = ["latte", "glsl"] }

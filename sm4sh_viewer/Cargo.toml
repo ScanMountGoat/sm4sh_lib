@@ -4,14 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-sm4sh_wgpu = { path = "../sm4sh_wgpu" }
-sm4sh_lib = { path = "../sm4sh_lib" }
-sm4sh_model = { path = "../sm4sh_model" }
-winit = "0.30.13"
+anyhow.workspace = true
 clap.workspace = true
-wgpu.workspace = true
-glam.workspace = true
 futures = "0.3.27"
+glam.workspace = true
 log.workspace = true
 simple_logger.workspace = true
-anyhow.workspace = true
+sm4sh_lib = { path = "../sm4sh_lib" }
+sm4sh_model = { path = "../sm4sh_model" }
+sm4sh_wgpu = { path = "../sm4sh_wgpu" }
+wgpu.workspace = true
+winit = "0.30.13"

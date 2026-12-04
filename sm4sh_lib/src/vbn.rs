@@ -1,4 +1,5 @@
 use binrw::{BinRead, BinWrite, NullString};
+use strum::{Display, EnumIter};
 
 // TODO: Better naming
 // TODO: Find a better way to detect endianness.
@@ -46,7 +47,7 @@ pub struct BoneTransform {
 }
 
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
-#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, BinRead, BinWrite, Clone, Copy, PartialEq, Eq, EnumIter, Display)]
 #[brw(repr(u32))]
 pub enum BoneType {
     Normal = 0,

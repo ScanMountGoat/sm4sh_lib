@@ -4,15 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-binrw.workspace = true
+arbitrary = { workspace = true, features = ["derive"], optional = true }
 bilge.workspace = true
+binrw.workspace = true
+bitflags = "2.9.1"
 half.workspace = true
+image_dds = { workspace = true, default-features = false, features = ["ddsfile"] }
+strum = { workspace = true, features = ["derive"] }
+thiserror.workspace = true
 wiiu_swizzle = { git = "https://github.com/ScanMountGoat/wiiu_swizzle", rev = "686d0bf" }
 xc3_write = { git = "https://github.com/ScanMountGoat/xc3_lib", rev = "13626dc" }
-image_dds = { workspace = true, default-features = false, features = ["ddsfile"] }
-bitflags = "2.9.1"
-arbitrary = { workspace = true, features = ["derive"], optional = true }
-thiserror.workspace = true
 
 [dev-dependencies]
 hexlit = "0.5.5"
