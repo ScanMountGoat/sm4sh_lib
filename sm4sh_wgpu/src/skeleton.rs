@@ -1,7 +1,7 @@
 use glam::vec4;
 use wgpu::util::DeviceExt;
 
-use crate::renderer::DEPTH_FORMAT;
+use crate::renderer::{DEPTH_FORMAT, MSAA_SAMPLE_COUNT};
 
 pub struct BoneRenderer {
     vertex_buffer: wgpu::Buffer,
@@ -46,7 +46,10 @@ impl BoneRenderer {
                 stencil: wgpu::StencilState::default(),
                 bias: wgpu::DepthBiasState::default(),
             }),
-            multisample: wgpu::MultisampleState::default(),
+            multisample: wgpu::MultisampleState {
+                count: MSAA_SAMPLE_COUNT,
+                ..Default::default()
+            },
             multiview_mask: None,
             cache: None,
         });

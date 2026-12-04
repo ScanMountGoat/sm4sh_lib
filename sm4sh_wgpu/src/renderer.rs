@@ -8,6 +8,8 @@ pub(crate) const BLOOM_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg11b1
 pub(crate) const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 pub(crate) const SHADOW_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 pub(crate) const VARIANCE_SHADOW_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg16Unorm;
+// 4 is a widely supported value for MSAA samples.
+pub(crate) const MSAA_SAMPLE_COUNT: u32 = 4;
 
 pub struct Renderer {
     camera_buffer: wgpu::Buffer,
@@ -73,13 +75,14 @@ impl Renderer {
             },
         );
 
-        let shadow_map = create_texture(device, 1024, 1024, "shadow map", SHADOW_FORMAT);
+        let shadow_map = create_texture(device, 1024, 1024, "shadow map", SHADOW_FORMAT, 1);
         let variance_shadow_map = create_texture(
             device,
             512,
             512,
             "variance shadow map",
             VARIANCE_SHADOW_FORMAT,
+            1,
         );
         let depth_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             mag_filter: wgpu::FilterMode::Linear,
@@ -273,8 +276,8 @@ impl Renderer {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Model Pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: &self.textures.color,
-                resolve_target: None,
+                view: &self.textures.color_msaa,
+                resolve_target: Some(&self.textures.color),
                 ops: wgpu::Operations {
                     load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
                     store: wgpu::StoreOp::Store,
@@ -282,7 +285,7 @@ impl Renderer {
                 depth_slice: None,
             })],
             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                view: &self.textures.depth,
+                view: &self.textures.depth_msaa,
                 depth_ops: Some(wgpu::Operations {
                     load: wgpu::LoadOp::Clear(1.0),
                     store: wgpu::StoreOp::Store,
@@ -705,7 +708,8 @@ fn fb1() -> crate::shader::model::Fb1 {
 // Group resizable resources to avoid duplicating this logic.
 pub struct Textures {
     color: wgpu::TextureView,
-    depth: wgpu::TextureView,
+    color_msaa: wgpu::TextureView,
+    depth_msaa: wgpu::TextureView,
 
     blit_bind_group: crate::shader::blit::bind_groups::BindGroup0,
 
@@ -731,14 +735,31 @@ pub struct Textures {
 
 impl Textures {
     fn new(device: &wgpu::Device, width: u32, height: u32) -> Self {
-        let color = create_texture(device, width, height, "color texture", COLOR_FORMAT);
-        let depth = create_texture(device, width, height, "depth texture", DEPTH_FORMAT);
+        let color = create_texture(device, width, height, "color texture", COLOR_FORMAT, 1);
+        let color_msaa = create_texture(
+            device,
+            width,
+            height,
+            "color texture MSAA",
+            COLOR_FORMAT,
+            MSAA_SAMPLE_COUNT,
+        );
+
+        let depth_msaa = create_texture(
+            device,
+            width,
+            height,
+            "depth texture",
+            DEPTH_FORMAT,
+            MSAA_SAMPLE_COUNT,
+        );
         let bloom_bright = create_texture(
             device,
             width / 3,
             height / 3,
             "bloom bright texture",
             BLOOM_FORMAT,
+            1,
         );
         let bloom_blur1 = create_texture(
             device,
@@ -746,6 +767,7 @@ impl Textures {
             height / 6,
             "bloom blur 1 texture",
             BLOOM_FORMAT,
+            1,
         );
         let bloom_blur2 = create_texture(
             device,
@@ -753,6 +775,7 @@ impl Textures {
             height / 12,
             "bloom blur 2 texture",
             BLOOM_FORMAT,
+            1,
         );
         let bloom_blur3 = create_texture(
             device,
@@ -760,6 +783,7 @@ impl Textures {
             height / 24,
             "bloom blur 3 texture",
             BLOOM_FORMAT,
+            1,
         );
         let bloom_blur4 = create_texture(
             device,
@@ -767,6 +791,7 @@ impl Textures {
             height / 48,
             "bloom blur 4 texture",
             BLOOM_FORMAT,
+            1,
         );
         let bloom_blur_combined = create_texture(
             device,
@@ -774,6 +799,7 @@ impl Textures {
             height / 3,
             "bloom blur combined texture",
             BLOOM_FORMAT,
+            1,
         );
 
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
@@ -844,7 +870,8 @@ impl Textures {
 
         Self {
             color,
-            depth,
+            color_msaa,
+            depth_msaa,
             blit_bind_group,
             bloom_bright,
             bloom_blur1,
@@ -868,6 +895,7 @@ fn create_texture(
     height: u32,
     label: &str,
     format: wgpu::TextureFormat,
+    sample_count: u32,
 ) -> wgpu::TextureView {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some(label),
@@ -877,7 +905,7 @@ fn create_texture(
             depth_or_array_layers: 1,
         },
         mip_level_count: 1,
-        sample_count: 1,
+        sample_count,
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,

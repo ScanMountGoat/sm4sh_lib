@@ -7,7 +7,7 @@ use sm4sh_model::{AlphaFunc, DstFactor, NudMesh, SrcFactor};
 
 use crate::{
     SharedData,
-    renderer::{COLOR_FORMAT, DEPTH_FORMAT},
+    renderer::{COLOR_FORMAT, DEPTH_FORMAT, MSAA_SAMPLE_COUNT},
     shadergen::ShaderWgsl,
 };
 
@@ -116,7 +116,10 @@ pub fn model_pipeline(
                     stencil: wgpu::StencilState::default(),
                     bias: wgpu::DepthBiasState::default(),
                 }),
-                multisample: wgpu::MultisampleState::default(),
+                multisample: wgpu::MultisampleState {
+                    count: MSAA_SAMPLE_COUNT,
+                    ..Default::default()
+                },
                 fragment: Some(crate::shader::model::fragment_state(
                     &module,
                     &crate::shader::model::fs_main_entry([Some(wgpu::ColorTargetState {
