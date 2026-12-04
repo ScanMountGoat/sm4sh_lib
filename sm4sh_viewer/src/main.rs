@@ -139,7 +139,15 @@ impl State {
     }
 
     fn update_camera(&mut self, size: winit::dpi::PhysicalSize<u32>) {
-        let camera = calculate_camera_data(size, self.translation, self.rotation_xyz);
+        let camera = CameraData::new(
+            size.width,
+            size.height,
+            self.translation,
+            self.rotation_xyz,
+            FOV_Y,
+            Z_NEAR,
+            Z_FAR,
+        );
         self.camera = camera;
         self.renderer.update_camera(&self.queue, &camera);
     }
@@ -301,35 +309,16 @@ fn frame_bounds(
     let aspect = size.width as f32 / size.height as f32;
     let translation = frame_bounding_sphere_translation(bounding_sphere, FOV_Y, aspect);
     let rotation = Vec3::ZERO;
-    let camera = calculate_camera_data(size, translation, rotation);
+    let camera = CameraData::new(
+        size.width,
+        size.height,
+        translation,
+        rotation,
+        FOV_Y,
+        Z_NEAR,
+        Z_FAR,
+    );
     (translation, rotation, camera)
-}
-
-fn calculate_camera_data(
-    size: winit::dpi::PhysicalSize<u32>,
-    translation: glam::Vec3,
-    rotation: glam::Vec3,
-) -> CameraData {
-    let aspect = size.width as f32 / size.height as f32;
-
-    let view = glam::Mat4::from_translation(translation)
-        * glam::Mat4::from_rotation_x(rotation.x)
-        * glam::Mat4::from_rotation_y(rotation.y);
-
-    let projection = glam::camera::rh::proj::directx::perspective(FOV_Y, aspect, Z_NEAR, Z_FAR);
-
-    let view_projection = projection * view;
-
-    let position = view.inverse().col(3);
-
-    CameraData {
-        view,
-        projection,
-        view_projection,
-        position,
-        width: size.width,
-        height: size.height,
-    }
 }
 
 #[derive(Parser)]

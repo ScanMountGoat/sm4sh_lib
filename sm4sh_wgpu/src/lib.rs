@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use encase::{ShaderSize, ShaderType, StorageBuffer, UniformBuffer, internal::WriteInto};
-use glam::{Mat4, Vec4, vec2, vec4};
+use glam::{Mat4, Vec3, Vec4, vec2, vec4};
 use sm4sh_model::{database::ShaderDatabase, texture::global_textures};
 use wgpu::util::DeviceExt;
 
@@ -102,6 +102,37 @@ pub struct CameraData {
 }
 
 impl CameraData {
+    pub fn new(
+        width: u32,
+        height: u32,
+        translation: Vec3,
+        rotation: Vec3,
+        fov_y: f32,
+        z_near: f32,
+        z_far: f32,
+    ) -> Self {
+        let aspect = width as f32 / height as f32;
+
+        let view = Mat4::from_translation(translation)
+            * Mat4::from_rotation_x(rotation.x)
+            * Mat4::from_rotation_y(rotation.y);
+
+        let projection = glam::camera::rh::proj::directx::perspective(fov_y, aspect, z_near, z_far);
+
+        let view_projection = projection * view;
+
+        let position = view.inverse().col(3);
+
+        Self {
+            view,
+            projection,
+            view_projection,
+            position,
+            width,
+            height,
+        }
+    }
+
     fn to_shader_data(self) -> shader::model::Camera {
         // Undo the view rotation without affecting translation.
         let mut view_rot_inv_billboard = self.view.inverse();

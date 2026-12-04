@@ -5,7 +5,7 @@ use std::{
 
 use clap::Parser;
 use futures::executor::block_on;
-use glam::{Mat4, Vec3, Vec4};
+use glam::{Vec3, Vec4};
 use log::error;
 use rayon::prelude::*;
 use sm4sh_model::database::ShaderDatabase;
@@ -25,29 +25,6 @@ const Z_FAR: f32 = 100000.0;
 
 const WIDTH: u32 = 512;
 const HEIGHT: u32 = 512;
-
-fn calculate_camera_data(width: u32, height: u32, translation: Vec3, rotation: Vec3) -> CameraData {
-    let aspect = width as f32 / height as f32;
-
-    let view = Mat4::from_translation(translation)
-        * Mat4::from_rotation_x(rotation.x)
-        * Mat4::from_rotation_y(rotation.y);
-
-    let projection = glam::camera::rh::proj::directx::perspective(FOV_Y, aspect, Z_NEAR, Z_FAR);
-
-    let view_projection = projection * view;
-
-    let position = view.inverse().col(3);
-
-    CameraData {
-        view,
-        projection,
-        view_projection,
-        position,
-        width,
-        height,
-    }
-}
 
 #[derive(Parser)]
 #[command(author, version, about)]
@@ -232,5 +209,5 @@ fn save_screenshot(output_buffer: &wgpu::Buffer, output_path: PathBuf) {
 
 fn frame_bounds(bounding_sphere: Vec4, fov_y: f32, aspect: f32) -> CameraData {
     let translation = frame_bounding_sphere_translation(bounding_sphere, fov_y, aspect);
-    calculate_camera_data(WIDTH, HEIGHT, translation, Vec3::ZERO)
+    CameraData::new(WIDTH, HEIGHT, translation, Vec3::ZERO, FOV_Y, Z_NEAR, Z_FAR)
 }

@@ -151,10 +151,40 @@ impl Renderer {
         }
     }
 
+    /// Render `model` to `output_view`.
     pub fn render_model(
         &self,
         encoder: &mut wgpu::CommandEncoder,
         output_view: &wgpu::TextureView,
+        model: &Model,
+        camera: &CameraData,
+    ) {
+        self.begin_render_models(encoder, model, camera);
+
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("Blit Pass"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: output_view,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Store,
+                },
+                depth_slice: None,
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        self.end_render_models(&mut pass);
+    }
+
+    /// Render `model` to internal textures.
+    /// Complete rendering to the final output pass using [Self::end_render_models].
+    pub fn begin_render_models(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
         model: &Model,
         camera: &CameraData,
     ) {
@@ -184,7 +214,12 @@ impl Renderer {
         );
         self.bloom_blur_combine_pass(encoder);
         self.bloom_add_pass(encoder);
-        self.blit_pass(encoder, output_view);
+    }
+
+    /// Completes rendering by drawing the models and any overlays to `render_pass`.
+    /// The `render_pass` should use the color format used for creation with no depth attachment.
+    pub fn end_render_models(&self, render_pass: &mut wgpu::RenderPass<'_>) {
+        self.blit_pass(render_pass);
     }
 
     fn model_shadow_depth_pass(&self, encoder: &mut wgpu::CommandEncoder, model: &Model) {
@@ -366,26 +401,9 @@ impl Renderer {
         pass.draw(0..3, 0..1);
     }
 
-    fn blit_pass(&self, encoder: &mut wgpu::CommandEncoder, output_view: &wgpu::TextureView) {
-        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Blit Pass"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: output_view,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                    store: wgpu::StoreOp::Store,
-                },
-                depth_slice: None,
-            })],
-            depth_stencil_attachment: None,
-            timestamp_writes: None,
-            occlusion_query_set: None,
-            multiview_mask: None,
-        });
-
+    fn blit_pass(&self, pass: &mut wgpu::RenderPass<'_>) {
         pass.set_pipeline(&self.blit_pipeline);
-        crate::shader::blit::set_bind_groups(&mut pass, &self.textures.blit_bind_group);
+        crate::shader::blit::set_bind_groups(pass, &self.textures.blit_bind_group);
         pass.draw(0..3, 0..1);
     }
 
