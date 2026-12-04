@@ -99,7 +99,13 @@ fn main() -> anyhow::Result<()> {
         .map(|e| e.path().to_path_buf())
         .collect();
 
-    let renderer = Mutex::new(Renderer::new(&device, WIDTH, HEIGHT, surface_format));
+    let renderer = Mutex::new(Renderer::new(
+        &device,
+        WIDTH,
+        HEIGHT,
+        [0.0; 4],
+        surface_format,
+    ));
 
     paths.par_iter().for_each(|path| {
         let nud_model = sm4sh_model::load_model(path);

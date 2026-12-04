@@ -102,7 +102,7 @@ impl State {
         };
         surface.configure(&device, &config);
 
-        let renderer = Renderer::new(&device, size.width, size.height, config.format);
+        let renderer = Renderer::new(&device, size.width, size.height, [0.0; 4], config.format);
 
         let shared_data = SharedData::new(&device, &queue, database);
         let model = load_model(&device, &queue, nud_model, &shared_data);

@@ -33,6 +33,8 @@ pub struct Renderer {
     shadow_map: wgpu::TextureView,
     variance_shadow_map: wgpu::TextureView,
     variance_shadow_bind_group: crate::shader::variance_shadow::bind_groups::BindGroup0,
+
+    clear_color: [f64; 4],
 }
 
 impl Renderer {
@@ -40,6 +42,7 @@ impl Renderer {
         device: &wgpu::Device,
         width: u32,
         height: u32,
+        clear_color: [f64; 4],
         output_format: wgpu::TextureFormat,
     ) -> Self {
         let camera = CameraData {
@@ -151,6 +154,7 @@ impl Renderer {
             shadow_map,
             variance_shadow_map,
             variance_shadow_bind_group,
+            clear_color,
         }
     }
 
@@ -225,6 +229,11 @@ impl Renderer {
         self.blit_pass(render_pass);
     }
 
+    /// Sets the viewport background color.
+    pub fn set_clear_color(&mut self, color: [f64; 4]) {
+        self.clear_color = color;
+    }
+
     fn model_shadow_depth_pass(&self, encoder: &mut wgpu::CommandEncoder, model: &Model) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Model Shadow Depth Pass"),
@@ -279,7 +288,12 @@ impl Renderer {
                 view: &self.textures.color_msaa,
                 resolve_target: Some(&self.textures.color),
                 ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    load: wgpu::LoadOp::Clear(wgpu::Color {
+                        r: self.clear_color[0],
+                        g: self.clear_color[1],
+                        b: self.clear_color[2],
+                        a: self.clear_color[3],
+                    }),
                     store: wgpu::StoreOp::Store,
                 },
                 depth_slice: None,
