@@ -29,6 +29,10 @@ pub mod model {
     include!(concat!(env!("OUT_DIR"), "/model.rs"));
 }
 #[allow(dead_code)]
+pub mod texture {
+    include!(concat!(env!("OUT_DIR"), "/texture.rs"));
+}
+#[allow(dead_code)]
 pub mod variance_shadow {
     include!(concat!(env!("OUT_DIR"), "/variance_shadow.rs"));
 }

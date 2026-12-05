@@ -26,6 +26,9 @@ pub struct Model {
     pub bounding_sphere: Vec4,
 
     bind_group1: crate::shader::model::bind_groups::BindGroup1,
+
+    // TODO: should this also contain global textures?
+    textures: BTreeMap<u32, wgpu::TextureView>,
 }
 
 pub struct MeshGroup {
@@ -139,6 +142,7 @@ pub fn load_model(
         skeleton: model.skeleton.clone(),
         bind_group1,
         bounding_sphere: model.bounding_sphere,
+        textures,
     }
 }
 
@@ -393,6 +397,10 @@ impl Model {
             let transforms = animation.model_space_transforms(skeleton, frame);
             queue.write_storage_data(&self.bone_transforms, &transforms);
         }
+    }
+
+    pub fn get_texture(&self, hash: u32) -> Option<&wgpu::TextureView> {
+        self.textures.get(&hash)
     }
 }
 

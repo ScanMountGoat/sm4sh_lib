@@ -14,6 +14,7 @@ mod shader;
 mod shadergen;
 mod skeleton;
 mod texture;
+pub mod texture_renderer;
 
 pub use model::{Mesh, Model, load_model};
 pub use renderer::Renderer;

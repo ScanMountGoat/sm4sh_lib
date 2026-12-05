@@ -38,6 +38,11 @@ fn main() {
         format!("{out_dir}/model.rs"),
     );
     write_shader(
+        include_str!("src/shader/texture.wgsl"),
+        "src/shader/texture.wgsl",
+        format!("{out_dir}/texture.rs"),
+    );
+    write_shader(
         include_str!("src/shader/variance_shadow.wgsl"),
         "src/shader/variance_shadow.wgsl",
         format!("{out_dir}/variance_shadow.rs"),
