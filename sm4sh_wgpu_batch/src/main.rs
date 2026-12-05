@@ -142,7 +142,7 @@ fn main() -> anyhow::Result<()> {
                             label: Some("Render Encoder"),
                         });
 
-                    renderer.render_model(&mut encoder, &output_view, &model, &camera);
+                    renderer.render_model(&mut encoder, &output_view, &[model], &camera);
 
                     encoder.copy_texture_to_buffer(
                         wgpu::TexelCopyTextureInfo {

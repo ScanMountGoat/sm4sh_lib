@@ -37,7 +37,7 @@ struct State {
 
     renderer: Renderer,
 
-    model: Model,
+    models: Vec<Model>,
 
     animations: Vec<(String, Animation)>,
     animation_index: usize,
@@ -129,7 +129,7 @@ impl State {
             rotation_xyz,
             camera,
             renderer,
-            model,
+            models: vec![model],
             animations,
             animation_index: 0,
             input_state: Default::default(),
@@ -178,8 +178,10 @@ impl State {
 
             let current_frame = self.current_time_seconds * 60.0;
 
-            self.model
-                .update_bone_transforms(&self.queue, animation, current_frame);
+            // TODO: assign animations to specific models
+            for model in &self.models {
+                model.update_bone_transforms(&self.queue, animation, current_frame);
+            }
         }
 
         let output_view = output
@@ -193,7 +195,7 @@ impl State {
             });
 
         self.renderer
-            .render_model(&mut encoder, &output_view, &self.model, &self.camera);
+            .render_model(&mut encoder, &output_view, &self.models, &self.camera);
 
         self.queue.submit(std::iter::once(encoder.finish()));
         self.queue.present(output);

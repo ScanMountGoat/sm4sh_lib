@@ -163,10 +163,10 @@ impl Renderer {
         &self,
         encoder: &mut wgpu::CommandEncoder,
         output_view: &wgpu::TextureView,
-        model: &Model,
+        models: &[Model],
         camera: &CameraData,
     ) {
-        self.begin_render_models(encoder, model, camera);
+        self.begin_render_models(encoder, models, camera);
 
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Blit Pass"),
@@ -192,12 +192,12 @@ impl Renderer {
     pub fn begin_render_models(
         &self,
         encoder: &mut wgpu::CommandEncoder,
-        model: &Model,
+        models: &[Model],
         camera: &CameraData,
     ) {
-        self.model_shadow_depth_pass(encoder, model);
+        self.model_shadow_depth_pass(encoder, models);
         self.variance_shadow_pass(encoder);
-        self.model_pass(encoder, model, camera);
+        self.model_pass(encoder, models, camera);
         self.bloom_bright_pass(encoder);
         self.bloom_blur_pass(
             encoder,
@@ -234,7 +234,7 @@ impl Renderer {
         self.clear_color = color;
     }
 
-    fn model_shadow_depth_pass(&self, encoder: &mut wgpu::CommandEncoder, model: &Model) {
+    fn model_shadow_depth_pass(&self, encoder: &mut wgpu::CommandEncoder, models: &[Model]) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Model Shadow Depth Pass"),
             color_attachments: &[],
@@ -252,7 +252,10 @@ impl Renderer {
         });
 
         self.model_bind_group0.set(&mut pass);
-        model.draw_shadow_depth(&mut pass, &self.model_shadow_depth_pipeline);
+
+        for model in models {
+            model.draw_shadow_depth(&mut pass, &self.model_shadow_depth_pipeline);
+        }
     }
 
     fn variance_shadow_pass(&self, encoder: &mut wgpu::CommandEncoder) {
@@ -281,7 +284,12 @@ impl Renderer {
         pass.draw(0..3, 0..1);
     }
 
-    fn model_pass(&self, encoder: &mut wgpu::CommandEncoder, model: &Model, camera: &CameraData) {
+    fn model_pass(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        models: &[Model],
+        camera: &CameraData,
+    ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Model Pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -311,11 +319,13 @@ impl Renderer {
             multiview_mask: None,
         });
 
-        self.model_bind_group0.set(&mut pass);
-        model.draw(&mut pass, camera);
+        for model in models {
+            self.model_bind_group0.set(&mut pass);
+            model.draw(&mut pass, camera);
 
-        self.bone_renderer
-            .draw_bones(&mut pass, &model.bone_transforms, model.bone_count);
+            self.bone_renderer
+                .draw_bones(&mut pass, &model.bone_transforms, model.bone_count);
+        }
     }
 
     fn bloom_bright_pass(&self, encoder: &mut wgpu::CommandEncoder) {
